@@ -4,7 +4,10 @@
 > sites de ENLOLAB, hub— antes de instalar nada de aquí. Si cambias el contrato,
 > cambia esta ficha en el mismo commit.
 >
-> **Describe `main`, y el registry sirve lo desplegado.** Aquí no hay
+> **Describe `main`, y el registry sirve lo desplegado.** Mergear no publica:
+> hasta una promoción firmada, `main` puede ir por delante (el commit servido
+> está en `ui.saastro.io/health.json`), y volver a bajar no trae lo que aún no
+> se ha publicado. Aquí no hay
 > versiones que pinear (es copy-in), pero lo que tú tengas copiado en tu
 > repo es de cuando lo bajaste: si algo no cuadra, vuelve a bajarlo con
 > `ui:sync` antes de dar por falsa esta ficha.
