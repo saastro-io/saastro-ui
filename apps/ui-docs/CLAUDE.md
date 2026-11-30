@@ -63,3 +63,9 @@ Push a `main` (paths de ui-docs/ui-registry) → `deploy-ui-docs.yml` → wrangl
 deploy del Worker `saastro-ui`. Si el build falla, el commit queda en rojo —
 ese es el motivo del cambio desde Pages (un deploy de Pages fallido dejaba lo
 viejo publicado en silencio).
+
+El mismo workflow admite una **promoción firmada** (`workflow_dispatch` con
+`commit`, `contenido`, `afirmacion` y `firma`): `scripts/verificar-promocion.mjs`
+la comprueba antes de instalar y desplegar. Lo que sirve producción lo dice
+`ui.saastro.io/health.json` (`gitSha`, `gitDirty`), que escribe el build; por eso
+turbo no cachea el build del sitio. Tests: `pnpm run promover:check`.
