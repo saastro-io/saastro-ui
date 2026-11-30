@@ -12,6 +12,9 @@
 # del run no lee): si caduca, el install falla en voz alta y el commit sale rojo.
 name: Deploy ui-docs
 
+# La office reconoce una promoción firmada por este nombre (docs/promover-contrato.md).
+run-name: ${{ inputs.firma && format('promover {0}', inputs.firma) || github.event.head_commit.message || github.workflow }}
+
 on:
   push:
     branches: [main]
@@ -20,27 +23,72 @@ on:
       - 'packages/ui-registry/**'
       - '.github/workflows/deploy-ui-docs.yml'
       - 'pnpm-lock.yaml'
+  # La office despacha con las cuatro entradas tras la firma de JC. Mientras el
+  # push siga publicando no son obligatorias.
   workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Los 40 hex del commit a publicar'
+        type: string
+      contenido:
+        description: 'Los bytes exactos que firmó JC'
+        type: string
+      afirmacion:
+        description: 'La afirmación de la passkey (JSON)'
+        type: string
+      firma:
+        description: 'El id de la petición (SHA-256 de contenido)'
+        type: string
 
+# Sin cancelar: un push no puede cortar a medias una promoción firmada.
 concurrency:
   group: deploy-ui-docs
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Build & Deploy
+    # Solo desde main: el verificador sale de la ref del despacho.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v7
+      # `fetch-depth: 0` trae origin/main y origin/produccion para el verificador.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+
+      # Con CUALQUIERA de las cuatro entradas se verifica: a medias no se publica.
+      # El verificador sale de main, no del commit que se publica, y corre antes
+      # de ejecutar nada de ese commit.
+      - name: Verificador de la firma (de main)
+        if: inputs.commit || inputs.contenido || inputs.afirmacion || inputs.firma
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .verificador
+
+      # `.verificador` se borra: ensuciaría el árbol y health.json diría `gitDirty: true`.
+      - name: La promoción la firmó JC para este commit
+        if: inputs.commit || inputs.contenido || inputs.afirmacion || inputs.firma
+        env:
+          PROMOVER_COMMIT: ${{ inputs.commit }}
+          PROMOVER_CONTENIDO: ${{ inputs.contenido }}
+          PROMOVER_AFIRMACION: ${{ inputs.afirmacion }}
+          PROMOVER_FIRMA: ${{ inputs.firma }}
+          PROMOVER_PROYECTO: saastro-ui
+        run: |
+          node .verificador/scripts/verificar-promocion.mjs
+          rm -rf .verificador
 
       # Sin `version`: action-setup lee pnpm de package.json#packageManager.
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24'
           cache: 'pnpm'
@@ -68,9 +116,26 @@ jobs:
           echo "Registry OK: $(ls apps/ui-docs/dist/r/*.json | wc -l) ficheros"
 
       - name: Deploy to Cloudflare Workers
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/ui-docs
           command: deploy
+
+      # Un deploy verde no prueba que el borde sirva ESTE commit.
+      - name: Smoke — el borde sirve el commit construido
+        env:
+          COMMIT_ESPERADO: ${{ inputs.commit || github.sha }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8; do
+            sleep 5
+            cuerpo=$(curl -s -A "ui-docs-ci-smoke" https://ui.saastro.io/health.json || true)
+            leido=$(echo "$cuerpo" | jq -r '"\(.gitSha) \(.gitDirty)"' 2>/dev/null || true)
+            if [ "$leido" = "$COMMIT_ESPERADO false" ]; then
+              echo "el borde sirve $COMMIT_ESPERADO"
+              exit 0
+            fi
+          done
+          echo "::error::https://ui.saastro.io/health.json no sirve $COMMIT_ESPERADO limpio (leído: '${leido:-nada}')"
+          exit 1

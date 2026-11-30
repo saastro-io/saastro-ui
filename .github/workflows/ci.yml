@@ -61,6 +61,11 @@ jobs:
       - name: Registry tests
         run: pnpm --filter @saastro/ui-registry test
 
+      # El portero de la promoción firmada: cada condición rota exige su motivo, y
+      # el paso de verificar se ejecuta tal como está en deploy-ui-docs.yml.
+      - name: Verificador de la promoción
+        run: pnpm run promover:check
+
       - run: pnpm run build
 
       # Valida el registry construido antes de que llegue a ui.saastro.io:
