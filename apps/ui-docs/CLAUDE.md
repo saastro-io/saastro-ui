@@ -63,11 +63,27 @@ y `comprobar:previews`, los dos con `headless: 'shell'`).
 `flujo promover saastro-ui --pedir`, JC firma con su passkey y la office despacha
 `deploy-ui-docs.yml` (`commit`, `contenido`, `afirmacion`, `firma`), que despliega
 el Worker `saastro-ui`. `scripts/verificar-promocion.mjs` comprueba la firma
-antes de instalar y desplegar. No usar «Re-run» de una ejecución anterior.
+antes de instalar y desplegar.
 
-**Emergencia sin firma** (decisión de JC): desde su Mac, `wrangler rollback`, o
-`pnpm run deploy` en `apps/ui-docs` tras `pnpm run build` en una copia limpia de
-un commit de `main`.
+**Nunca «Re-run»** de una ejecución anterior. Las que se lanzaron por push, antes
+del corte, corren el workflow de entonces: **publicarían código viejo sin firma**.
+Excepción conocida mientras GitHub permita relanzarlas; solo la frena esta nota.
+
+### Emergencia sin firma (solo por orden de JC)
+
+Volver a una versión anterior, desde `apps/ui-docs` (SIN PROBAR):
+`pnpm exec wrangler-env office -- wrangler rollback <id de versión>`.
+
+Publicar un commit de `main`, en una copia limpia de ese commit y con
+`GH_PACKAGES_TOKEN` en el entorno:
+
+1. `pnpm install --frozen-lockfile`
+2. `pnpm run build` **en la raíz**: el build solo de `apps/ui-docs` no genera el
+   registry (`dist/r/`).
+3. `pnpm --dir apps/ui-docs run deploy`, que se niega sin `dist/r/registry.json`.
+
+Antes de volver a promover, corregir o revertir en `main` lo que falló: la
+promoción publica la punta de `main`.
 
 Lo que sirve producción lo dice
 `ui.saastro.io/health.json` (`gitSha`, `gitDirty`), que escribe el build; por eso

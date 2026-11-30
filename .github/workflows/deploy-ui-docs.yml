@@ -6,10 +6,10 @@
 # porque el PAT de GitHub Packages del proyecto Pages caducó y el deploy
 # devolvía 401 en silencio.
 #
-# Aquí eso no puede pasar: si el build falla, GitHub marca el commit en rojo y
-# manda email. El token de GitHub Packages es el secreto de organización
+# Aquí eso no puede pasar: si el build falla, la ejecución sale en rojo y la
+# promoción no consta como servida. El token de GitHub Packages es el secreto de organización
 # `GH_PACKAGES_TOKEN` (wrangler-env vive en saastro-infra, que el GITHUB_TOKEN
-# del run no lee): si caduca, el install falla en voz alta y el commit sale rojo.
+# del run no lee): si caduca, el install falla en voz alta.
 name: Deploy ui-docs
 
 # La office reconoce una promoción firmada por este nombre (docs/promover-contrato.md).

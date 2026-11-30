@@ -239,7 +239,9 @@ test('workflow: publica inputs.commit, sin atajo a github.sha', () => {
 })
 
 test('workflow: solo deploy-ui-docs.yml publica', () => {
-  const publica = /wrangler-action@|wrangler(@[\d.]+)? (versions )?(deploy|upload|rollback)\b/
+  // También el script `deploy` del sitio, llamado como sea desde pnpm, npm o turbo.
+  const publica =
+    /wrangler-action@|wrangler(@[\d.]+)? (versions )?(deploy|upload|rollback)\b|\b(pnpm|npm|turbo)\b[^\n]*\bdeploy\b/
   const con = readdirSync('.github/workflows').filter((f) =>
     readFileSync(join('.github/workflows', f), 'utf8')
       .split('\n')
@@ -371,4 +373,9 @@ test('turbo no cachea el build del sitio: devolvería el health.json de otro com
   assert.equal(turbo.tasks['@saastro/ui-docs#build'].cache, false)
   const pkg = JSON.parse(readFileSync('apps/ui-docs/package.json', 'utf8'))
   assert.equal(pkg.scripts.build, 'astro build && node scripts/health.mjs')
+})
+
+test('el deploy de emergencia se niega sin el registry construido', () => {
+  const pkg = JSON.parse(readFileSync('apps/ui-docs/package.json', 'utf8'))
+  assert.match(pkg.scripts.deploy, /^test -f dist\/r\/registry\.json && /)
 })
