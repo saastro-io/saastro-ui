@@ -59,13 +59,16 @@ y `comprobar:previews`, los dos con `headless: 'shell'`).
 
 ## Deploy
 
-Push a `main` (paths de ui-docs/ui-registry) → `deploy-ui-docs.yml` → wrangler
-deploy del Worker `saastro-ui`. Si el build falla, el commit queda en rojo —
-ese es el motivo del cambio desde Pages (un deploy de Pages fallido dejaba lo
-viejo publicado en silencio).
+**Mergear en `main` no publica.** Solo publica una **promoción firmada**:
+`flujo promover saastro-ui --pedir`, JC firma con su passkey y la office despacha
+`deploy-ui-docs.yml` (`commit`, `contenido`, `afirmacion`, `firma`), que despliega
+el Worker `saastro-ui`. `scripts/verificar-promocion.mjs` comprueba la firma
+antes de instalar y desplegar. No usar «Re-run» de una ejecución anterior.
 
-El mismo workflow admite una **promoción firmada** (`workflow_dispatch` con
-`commit`, `contenido`, `afirmacion` y `firma`): `scripts/verificar-promocion.mjs`
-la comprueba antes de instalar y desplegar. Lo que sirve producción lo dice
+**Emergencia sin firma** (decisión de JC): desde su Mac, `wrangler rollback`, o
+`pnpm run deploy` en `apps/ui-docs` tras `pnpm run build` en una copia limpia de
+un commit de `main`.
+
+Lo que sirve producción lo dice
 `ui.saastro.io/health.json` (`gitSha`, `gitDirty`), que escribe el build; por eso
 turbo no cachea el build del sitio. Tests: `pnpm run promover:check`.

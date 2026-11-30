@@ -6,7 +6,7 @@ import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -160,8 +160,6 @@ test('la clave fijada en el repo no admite la de prueba', () => {
 const yml = readFileSync('.github/workflows/deploy-ui-docs.yml', 'utf8')
 const VERIFICADOR = '- name: Verificador de la firma (de main)'
 const VERIFICA = '- name: La promoción la firmó JC para este commit'
-const CON_ENTRADAS =
-  '        if: inputs.commit || inputs.contenido || inputs.afirmacion || inputs.firma\n'
 
 /** El bloque `run: |` del paso de verificar, tal como está escrito. */
 function pasoDeVerificar() {
@@ -213,21 +211,47 @@ test('workflow: se verifica antes de instalar, construir y desplegar', () => {
   )
 })
 
-test('workflow: con cualquiera de las cuatro entradas se verifica', () => {
-  assert.equal(yml.split(CON_ENTRADAS).length - 1, 2)
-  for (const paso of [VERIFICADOR, VERIFICA])
-    assert.ok(yml.includes(`${paso}\n${CON_ENTRADAS}`), paso)
-  // Y ninguna otra condición ni tolerancia en los pasos.
-  const resto = yml.split(CON_ENTRADAS).join('')
-  assert.doesNotMatch(resto, /^ {6,}(- )?(if|continue-on-error):/m)
+// El corte: mergear no publica; el único disparador es el despacho firmado.
+test('workflow: solo se dispara con un despacho de cuatro entradas obligatorias', () => {
+  const on = yml.slice(yml.indexOf('\non:\n') + 1, yml.indexOf('\nconcurrency:\n'))
+  assert.deepEqual(on.match(/^ {2}\w+:/gm), ['  workflow_dispatch:'])
+  assert.deepEqual(on.match(/^ {6}\w+:/gm), [
+    '      commit:',
+    '      contenido:',
+    '      afirmacion:',
+    '      firma:',
+  ])
+  assert.equal(on.match(/^ {8}required: true$/gm)?.length, 4)
+})
+
+// Un `if: always()` al desplegar seguiría adelante tras una firma rechazada.
+test('workflow: ningún paso lleva condición ni tolera su fallo', () => {
+  assert.doesNotMatch(yml, /^ {6,}(- )?(if|continue-on-error):/m)
   assert.doesNotMatch(yml, /continue-on-error/)
 })
 
-test('workflow: publica inputs.commit y verifica con el verificador del despacho', () => {
-  assert.match(yml, /ref: \$\{\{ inputs\.commit \|\| github\.sha \}\}\n {10}fetch-depth: 0/)
+test('workflow: publica inputs.commit, sin atajo a github.sha', () => {
+  assert.match(yml, /ref: \$\{\{ inputs\.commit \}\}\n {10}fetch-depth: 0/)
   assert.match(yml, /ref: \$\{\{ github\.sha \}\}\n {10}path: \.verificador/)
-  assert.match(yml, /COMMIT_ESPERADO: \$\{\{ inputs\.commit \|\| github\.sha \}\}/)
+  assert.match(yml, /COMMIT_ESPERADO: \$\{\{ inputs\.commit \}\}/)
+  assert.doesNotMatch(yml, /\|\| github\.sha/)
   assert.match(yml, /PROMOVER_PROYECTO: saastro-ui\n/)
+})
+
+test('workflow: solo deploy-ui-docs.yml publica', () => {
+  const publica = /wrangler-action@|wrangler(@[\d.]+)? (versions )?(deploy|upload|rollback)\b/
+  const con = readdirSync('.github/workflows').filter((f) =>
+    readFileSync(join('.github/workflows', f), 'utf8')
+      .split('\n')
+      .some((l) => !l.trim().startsWith('#') && !l.includes('--dry-run') && publica.test(l)),
+  )
+  assert.deepEqual(con, ['deploy-ui-docs.yml'])
+})
+
+test('workflow: sin ninguna entrada no se publica', () => {
+  const r = correrPaso({})
+  assert.equal(r.status, 1)
+  assert.match(r.stderr, /sin afirmación/)
 })
 
 test('workflow: un solo job, solo desde main, y sin cancelar uno en marcha', () => {
