@@ -59,6 +59,16 @@ Radix porque están a medio migrar: su `components/ui/` es el pasado, no la
 referencia. Los tokens de `hub-react` sí se copian —`globals.css` ES el design
 system y no depende de ninguna base UI—; los primitivos, nunca.
 
+## Publicar
+
+En migración (30-nov): **el push a `main` todavía publica** si toca
+`apps/ui-docs/**`, `packages/ui-registry/**`, `pnpm-lock.yaml` o el workflow de
+deploy. Además ya se puede publicar con firma: `flujo promover saastro-ui
+--pedir` (JC firma con su passkey; `scripts/verificar-promocion.mjs` la
+comprueba en el workflow). Con firma se avanza la rama `produccion`. Lo que
+sirve producción: `https://ui.saastro.io/health.json`. Contrato:
+`docs/promover-contrato.md` de la office nueva.
+
 ## Rules
 
 1. **`.astro` para lo visual, isla `.tsx` para lo interactivo.** No es una
