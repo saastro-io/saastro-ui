@@ -164,7 +164,8 @@ Desde el 1-dic, `merge` y `tareas` de este repo van por la office nueva.
   `master`); después, `flujo merge saastro-io/saastro-ui <n> --sha <sha>`.
 - Publicar: la sección «Publicar», siempre con la firma de JC.
 - De JC, nunca de una sesión por su cuenta: firmas, cambios de registro,
-  rulesets y ajustes de GitHub, secretos, DNS y borrados.
+  rulesets y ajustes de GitHub, secretos, DNS, borrar, archivar, dinero,
+  textos legales o comerciales, datos que cambian y lo que ve el cliente.
 - Lo que se ve fuera de la tarea, de este repo o de otro:
   `flujo proponer <proyecto> --texto …` (va a la bandeja, no abre tarea).
 - Las tareas de la office vieja no se importaron. Sus hooks siguen instalados:
