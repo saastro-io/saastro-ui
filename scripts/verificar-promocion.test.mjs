@@ -211,6 +211,23 @@ test('workflow: se verifica antes de instalar, construir y desplegar', () => {
   )
 })
 
+// El orden de arriba mira pasos con nombre: un paso suelto colado delante no lo vería.
+test('workflow: nada corre antes de verificar salvo los dos checkouts', () => {
+  const pasos = yml
+    .slice(yml.indexOf('\n    steps:\n'))
+    .split(/^ {6}- /m)
+    .slice(1)
+  assert.match(pasos[0], /^uses: actions\/checkout@/)
+  assert.match(pasos[1], /^name: Verificador de la firma \(de main\)\n {8}uses: actions\/checkout@/)
+  assert.match(pasos[2], /^name: La promoción la firmó JC para este commit\n/)
+  for (const p of pasos.slice(0, 2)) assert.doesNotMatch(p, /^ {8}run:/m)
+})
+
+// El paso se prueba con `bash -eo pipefail`: otro shell se tragaría su fallo.
+test('workflow: nadie cambia el shell', () => {
+  assert.doesNotMatch(yml, /^ *(- )?(shell|defaults):/m)
+})
+
 // El corte: mergear no publica; el único disparador es el despacho firmado.
 test('workflow: solo se dispara con un despacho de cuatro entradas obligatorias', () => {
   const on = yml.slice(yml.indexOf('\non:\n') + 1, yml.indexOf('\nconcurrency:\n'))

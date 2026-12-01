@@ -80,9 +80,8 @@ Publicar un commit de `main`, en una copia limpia de ese commit y con
 `GH_PACKAGES_TOKEN` en el entorno:
 
 1. `pnpm install --frozen-lockfile`
-2. `pnpm run build --force` **en la raíz**: el build solo de `apps/ui-docs` no
-   genera el registry (`dist/r/`), y sin `--force` la caché de turbo podría no
-   restaurarlo.
+2. `pnpm run build` **en la raíz**: el build solo de `apps/ui-docs` no genera el
+   registry (`dist/r/`).
 3. `pnpm --dir apps/ui-docs run deploy`, que se niega sin `dist/r/registry.json`.
 
 Antes de volver a promover, corregir o revertir en `main` lo que falló: la
