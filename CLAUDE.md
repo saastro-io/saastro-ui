@@ -61,13 +61,12 @@ system y no depende de ninguna base UI—; los primitivos, nunca.
 
 ## Publicar
 
-En migración (30-nov): **el push a `main` todavía publica** si toca
-`apps/ui-docs/**`, `packages/ui-registry/**`, `pnpm-lock.yaml` o el workflow de
-deploy. Además ya se puede publicar con firma: `flujo promover saastro-ui
---pedir` (JC firma con su passkey; `scripts/verificar-promocion.mjs` la
-comprueba en el workflow). Con firma se avanza la rama `produccion`. Lo que
-sirve producción: `https://ui.saastro.io/health.json`. Contrato:
-`docs/promover-contrato.md` de la office nueva.
+**Mergear en `main` no publica.** Solo publica una promoción firmada:
+`flujo promover saastro-ui --pedir` (JC firma con su passkey;
+`scripts/verificar-promocion.mjs` la comprueba en el workflow). Con firma se
+avanza la rama `produccion`. Lo que sirve producción:
+`https://ui.saastro.io/health.json`. Contrato: `docs/promover-contrato.md` de la
+office nueva. La emergencia sin firma, en `apps/ui-docs/CLAUDE.md`.
 
 ## Rules
 
