@@ -71,8 +71,10 @@ Excepción conocida mientras GitHub permita relanzarlas; solo la frena esta nota
 
 ### Emergencia sin firma (solo por orden de JC)
 
-Volver a una versión anterior, desde `apps/ui-docs` (SIN PROBAR):
-`pnpm exec wrangler-env office -- wrangler rollback <id de versión>`.
+Volver a una versión anterior, desde `apps/ui-docs` (ensayado el 1-dic; los ids
+salen de los deployments del Worker en Cloudflare):
+`pnpm exec wrangler-env office -- wrangler rollback <id de versión> --name saastro-ui`.
+Después, comprobar el `gitSha` en `health.json`.
 
 Publicar un commit de `main`, en una copia limpia de ese commit y con
 `GH_PACKAGES_TOKEN` en el entorno:
