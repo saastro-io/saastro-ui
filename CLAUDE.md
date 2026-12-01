@@ -151,9 +151,22 @@ El detalle de símbolos está en el snap, no aquí. El contexto vivo se pide
 con `office_context`/`office_search`. El mapa del ecosistema lo tiene el
 jefe (`office_brief`), no este fichero.
 
-## saastro-office
+## Tareas y merge: la office nueva
 
-- `office_init` con project `saastro-ui` al empezar la sesión.
-- `office_state` con done/next/needs antes de parar. El hook de Stop la exige.
-- Merge y deploy los cubre la firma del trabajo o la orden de la casa (`office merge` dice cuál); `office_decide` `guarded`, solo lo que `saastro-office/mandato.json` reserva a JC.
-- Encargos a otro dominio: `office_send` tipo `encargo` a `jefe:<dominio>`; `SendMessage`, solo a una sesión bloqueada.
+Desde el 1-dic, `merge` y `tareas` de este repo van por la office nueva.
+`flujo` es `env -u GITHUB_TOKEN node ~/OFFICE/packages/flujo/src/cli.mjs`.
+
+- Tareas: `flujo tareas abrir saastro-ui --cierra merge|deploy|jc --titulo …`.
+  Solo las abren JC y su sesión. El PR la nombra con `Cierra: <ULID>`; las de
+  `deploy` se cierran cuando producción sirve el commit.
+- Merge: `flujo decidir saastro-io/saastro-ui <n>` dice si se puede y qué
+  falta (lo delicado pide `flujo revisar` y el veredicto de la sesión
+  `master`); después, `flujo merge saastro-io/saastro-ui <n> --sha <sha>`.
+- Publicar: la sección «Publicar», siempre con la firma de JC.
+- De JC, nunca de una sesión por su cuenta: firmas, cambios de registro,
+  rulesets y ajustes de GitHub, secretos, DNS, borrar, archivar, dinero,
+  textos legales o comerciales, datos que cambian y lo que ve el cliente.
+- Lo que se ve fuera de la tarea, de este repo o de otro:
+  `flujo proponer <proyecto> --texto …` (va a la bandeja, no abre tarea).
+- Las tareas de la office vieja no se importaron. Sus hooks siguen instalados:
+  si el de parada pide la tarjeta, se deja con `office_state`.
