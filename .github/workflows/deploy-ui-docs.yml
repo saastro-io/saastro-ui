@@ -6,41 +6,38 @@
 # porque el PAT de GitHub Packages del proyecto Pages caducó y el deploy
 # devolvía 401 en silencio.
 #
-# Aquí eso no puede pasar: si el build falla, GitHub marca el commit en rojo y
-# manda email. El token de GitHub Packages es el secreto de organización
+# Aquí eso no puede pasar: si el build falla, la ejecución sale en rojo y la
+# promoción no consta como servida. El token de GitHub Packages es el secreto de organización
 # `GH_PACKAGES_TOKEN` (wrangler-env vive en saastro-infra, que el GITHUB_TOKEN
-# del run no lee): si caduca, el install falla en voz alta y el commit sale rojo.
+# del run no lee): si caduca, el install falla en voz alta.
 name: Deploy ui-docs
 
 # La office reconoce una promoción firmada por este nombre (docs/promover-contrato.md).
-run-name: ${{ inputs.firma && format('promover {0}', inputs.firma) || github.event.head_commit.message || github.workflow }}
+run-name: ${{ inputs.firma && format('promover {0}', inputs.firma) || github.workflow }}
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/ui-docs/**'
-      - 'packages/ui-registry/**'
-      - '.github/workflows/deploy-ui-docs.yml'
-      - 'pnpm-lock.yaml'
-  # La office despacha con las cuatro entradas tras la firma de JC. Mientras el
-  # push siga publicando no son obligatorias.
+  # Publica SOLO con una promoción firmada: la office despacha con las cuatro
+  # entradas tras la firma de JC. Mergear en main no despliega.
   workflow_dispatch:
     inputs:
       commit:
         description: 'Los 40 hex del commit a publicar'
+        required: true
         type: string
       contenido:
         description: 'Los bytes exactos que firmó JC'
+        required: true
         type: string
       afirmacion:
         description: 'La afirmación de la passkey (JSON)'
+        required: true
         type: string
       firma:
         description: 'El id de la petición (SHA-256 de contenido)'
+        required: true
         type: string
 
-# Sin cancelar: un push no puede cortar a medias una promoción firmada.
+# Sin cancelar: nada puede cortar a medias una promoción firmada.
 concurrency:
   group: deploy-ui-docs
   cancel-in-progress: false
@@ -59,14 +56,12 @@ jobs:
       # `fetch-depth: 0` trae origin/main y origin/produccion para el verificador.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.commit || github.sha }}
+          ref: ${{ inputs.commit }}
           fetch-depth: 0
 
-      # Con CUALQUIERA de las cuatro entradas se verifica: a medias no se publica.
       # El verificador sale de main, no del commit que se publica, y corre antes
-      # de ejecutar nada de ese commit.
+      # de ejecutar nada de ese commit. Sin `if:`: no hay camino sin él.
       - name: Verificador de la firma (de main)
-        if: inputs.commit || inputs.contenido || inputs.afirmacion || inputs.firma
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -74,7 +69,6 @@ jobs:
 
       # `.verificador` se borra: ensuciaría el árbol y health.json diría `gitDirty: true`.
       - name: La promoción la firmó JC para este commit
-        if: inputs.commit || inputs.contenido || inputs.afirmacion || inputs.firma
         env:
           PROMOVER_COMMIT: ${{ inputs.commit }}
           PROMOVER_CONTENIDO: ${{ inputs.contenido }}
@@ -126,7 +120,7 @@ jobs:
       # Un deploy verde no prueba que el borde sirva ESTE commit.
       - name: Smoke — el borde sirve el commit construido
         env:
-          COMMIT_ESPERADO: ${{ inputs.commit || github.sha }}
+          COMMIT_ESPERADO: ${{ inputs.commit }}
         run: |
           for i in 1 2 3 4 5 6 7 8; do
             sleep 5

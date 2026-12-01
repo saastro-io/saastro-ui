@@ -59,13 +59,34 @@ y `comprobar:previews`, los dos con `headless: 'shell'`).
 
 ## Deploy
 
-Push a `main` (paths de ui-docs/ui-registry) → `deploy-ui-docs.yml` → wrangler
-deploy del Worker `saastro-ui`. Si el build falla, el commit queda en rojo —
-ese es el motivo del cambio desde Pages (un deploy de Pages fallido dejaba lo
-viejo publicado en silencio).
+**Mergear en `main` no publica.** Solo publica una **promoción firmada**:
+`flujo promover saastro-ui --pedir`, JC firma con su passkey y la office despacha
+`deploy-ui-docs.yml` (`commit`, `contenido`, `afirmacion`, `firma`), que despliega
+el Worker `saastro-ui`. `scripts/verificar-promocion.mjs` comprueba la firma
+antes de instalar y desplegar.
 
-El mismo workflow admite una **promoción firmada** (`workflow_dispatch` con
-`commit`, `contenido`, `afirmacion` y `firma`): `scripts/verificar-promocion.mjs`
-la comprueba antes de instalar y desplegar. Lo que sirve producción lo dice
+**Nunca «Re-run»** de una ejecución anterior. Las que se lanzaron por push, antes
+del corte, corren el workflow de entonces: **publicarían código viejo sin firma**.
+Excepción conocida mientras GitHub permita relanzarlas; solo la frena esta nota.
+
+### Emergencia sin firma (solo por orden de JC)
+
+Volver a una versión anterior, desde `apps/ui-docs` (ensayado el 1-dic; los ids
+salen de los deployments del Worker en Cloudflare):
+`pnpm exec wrangler-env office -- wrangler rollback <id de versión> --name saastro-ui`.
+Después, comprobar el `gitSha` en `health.json`.
+
+Publicar un commit de `main`, en una copia limpia de ese commit y con
+`GH_PACKAGES_TOKEN` en el entorno:
+
+1. `pnpm install --frozen-lockfile`
+2. `pnpm run build` **en la raíz**: el build solo de `apps/ui-docs` no genera el
+   registry (`dist/r/`).
+3. `pnpm --dir apps/ui-docs run deploy`, que se niega sin `dist/r/registry.json`.
+
+Antes de volver a promover, corregir o revertir en `main` lo que falló: la
+promoción publica la punta de `main`.
+
+Lo que sirve producción lo dice
 `ui.saastro.io/health.json` (`gitSha`, `gitDirty`), que escribe el build; por eso
 turbo no cachea el build del sitio. Tests: `pnpm run promover:check`.

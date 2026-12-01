@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "analyze:performance": "node scripts/analyze-performance.js",
-    "deploy": "wrangler-env office -- wrangler deploy",
+    "deploy": "test -f dist/r/registry.json && wrangler-env office -- wrangler deploy",
     "capture": "node scripts/capture.mts",
     "comprobar:previews": "node scripts/comprobar-previews-vivas.mts"
   },
@@ -20,7 +20,7 @@
     "@base-ui/react": "^1.7.0",
     "@iconify-json/tabler": "^1.2.23",
     "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.2.3",
     "@types/react-dom": "^19.2.2",
@@ -41,7 +41,7 @@
     "shiki": "^3.20.0",
     "tailwind-merge": "^3.4.0",
     "tailwind-variants": "^3.1.1",
-    "tailwindcss": "^4.1.16",
+    "tailwindcss": "^4.3.5",
     "vaul": "^1.1.2",
     "yaml": "^2.8.1",
     "zustand": "^5.0.8"
