@@ -159,7 +159,11 @@ Desde el 1-dic, `merge` y `tareas` de este repo van por la office nueva.
 - Tareas: `flujo tareas abrir saastro-ui --cierra merge|deploy|jc --titulo …`.
   Solo las abren JC y su sesión. El PR la nombra con `Cierra: <ULID>`; las de
   `deploy` se cierran cuando producción sirve el commit.
-- Merge: `flujo merge saastro-io/saastro-ui <n> --sha <sha>`.
-- Publicar: la sección «Publicar».
-- Las tareas de la office vieja no se importaron. Sus hooks de arranque y de
-  parada siguen instalados.
+- Merge: `flujo decidir saastro-io/saastro-ui <n>` dice si se puede y qué
+  falta (lo delicado pide `flujo revisar` y el veredicto de la sesión
+  `master`); después, `flujo merge saastro-io/saastro-ui <n> --sha <sha>`.
+- Publicar: la sección «Publicar», siempre con la firma de JC.
+- Lo que se ve fuera de la tarea, de este repo o de otro:
+  `flujo proponer <proyecto> --texto …` (va a la bandeja, no abre tarea).
+- Las tareas de la office vieja no se importaron. Sus hooks siguen instalados:
+  si el de parada pide la tarjeta, se deja con `office_state`.
