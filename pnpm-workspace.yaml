@@ -37,6 +37,9 @@ overrides:
   "vite@>=7.0.0 <7.3.7": ^7.3.7
   # zod 4.6.1 lo trae @astrojs/sitemap (GHSA-mrhx-c7xc-m3w5, alta, 24-oct).
   "zod@>=4.0.0 <4.6.6": ^4.6.7
+  # cross-spawn 7.0.6 lo traen eslint, execa, spawndamnit y el SDK de MCP
+  # (GHSA-ghv9-86vm-4v8m, crítica en Windows; dev). Parche en 7.1.0.
+  "cross-spawn@>=7.0.0 <7.1.0": ^7.1.0
 
 # Cuarentena de versiones recién publicadas (seguridad, doc 78; modelo
 # saastro-io/saastro-office#507). Un paquete secuestrado se publica y se
