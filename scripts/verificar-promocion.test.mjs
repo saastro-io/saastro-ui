@@ -247,6 +247,13 @@ test('workflow: ningún paso lleva condición ni tolera su fallo', () => {
   assert.doesNotMatch(yml, /continue-on-error/)
 })
 
+// El token de Cloudflare vive en el environment `production` (solo main): sin
+// esta línea el job no lo recibe de allí y volvería a depender del secreto de repo.
+test('workflow: el job de deploy usa el environment production', () => {
+  const job = yml.slice(yml.indexOf('\njobs:\n'))
+  assert.equal(job.match(/^ {4}environment: production$/gm)?.length, 1)
+})
+
 test('workflow: publica inputs.commit, sin atajo a github.sha', () => {
   assert.match(yml, /ref: \$\{\{ inputs\.commit \}\}\n {10}fetch-depth: 0/)
   assert.match(yml, /ref: \$\{\{ github\.sha \}\}\n {10}path: \.verificador/)

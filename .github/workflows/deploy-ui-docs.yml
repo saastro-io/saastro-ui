@@ -47,6 +47,9 @@ jobs:
     name: Build & Deploy
     # Solo desde main: el verificador sale de la ref del despacho.
     if: github.ref == 'refs/heads/main'
+    # El token de Cloudflare es un secreto del environment, que solo admite main:
+    # un despacho desde otra rama no lo recibe aunque cambie este fichero.
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
