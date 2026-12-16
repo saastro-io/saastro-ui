@@ -147,26 +147,15 @@ con `office:check`): la ficha vive en su workspace.
 - ops: nadie — el registry se consume copy-in, no se opera. (Y no «se publica»:
   es `private: true`, regla 2.)
 
-El detalle de símbolos está en el snap, no aquí. El contexto vivo se pide
-con `office_context`/`office_search`. El mapa del ecosistema lo tiene el
-jefe (`office_brief`), no este fichero.
+El detalle de símbolos está en el snap, no aquí.
 
-## Tareas y merge: la office nueva
+## Cómo se trabaja aquí
+El camino (tarea, PR y merge con `flujo`) está en `/Users/jcenlo/OFFICE/docs/como-trabajar.md`.
+Lo propio de este repo:
 
-Desde el 1-dic, `merge` y `tareas` de este repo van por la office nueva.
-`flujo` es `env -u GITHUB_TOKEN node ~/OFFICE/packages/flujo/src/cli.mjs`.
-
-- Tareas: `flujo tareas abrir saastro-ui --cierra merge|deploy|jc --titulo …`.
-  Solo las abren JC y su sesión. El PR la nombra con `Cierra: <ULID>`; las de
-  `deploy` se cierran cuando producción sirve el commit.
-- Merge: `flujo decidir saastro-io/saastro-ui <n>` dice si se puede y qué
-  falta (lo delicado pide `flujo revisar` y el veredicto de la sesión
-  `master`); después, `flujo merge saastro-io/saastro-ui <n> --sha <sha>`.
-- Publicar: la sección «Publicar», siempre con la firma de JC.
-- De JC, nunca de una sesión por su cuenta: firmas, cambios de registro,
+- Lanza `flujo` con `env -u GITHUB_TOKEN`: con un token del entorno, GitHub puede negar los checks.
+- Si `flujo` imprime una orden para JC, enséñasela y para: la ejecuta JC.
+- Si el cambio tiene que quedar publicado, abre la tarea con `--cierra deploy`.
+- De JC, nunca de una sesión por su cuenta: publicar, firmas, cambios de registro,
   rulesets y ajustes de GitHub, secretos, DNS, borrar, archivar, dinero,
   textos legales o comerciales, datos que cambian y lo que ve el cliente.
-- Lo que se ve fuera de la tarea, de este repo o de otro:
-  `flujo proponer <proyecto> --texto …` (va a la bandeja, no abre tarea).
-- Las tareas de la office vieja no se importaron. Sus hooks siguen instalados:
-  si el de parada pide la tarjeta, se deja con `office_state`.
