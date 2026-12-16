@@ -150,6 +150,7 @@ con `office:check`): la ficha vive en su workspace.
 El detalle de símbolos está en el snap, no aquí.
 
 ## Cómo se trabaja aquí
+
 El camino (tarea, PR y merge con `flujo`) está en `/Users/jcenlo/OFFICE/docs/como-trabajar.md`.
 Lo propio de este repo:
 
