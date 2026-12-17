@@ -154,7 +154,7 @@ El detalle de símbolos está en el snap, no aquí.
 El camino (tarea, PR y merge con `flujo`) está en `/Users/jcenlo/OFFICE/docs/como-trabajar.md`.
 Lo propio de este repo:
 
-- Lanza `flujo` con `env -u GITHUB_TOKEN`: con un token del entorno, GitHub puede negar los checks.
+- Lanza `flujo` así: `env -u GITHUB_TOKEN node ~/OFFICE/packages/flujo/src/cli.mjs`. No está en el PATH, y con un token del entorno GitHub puede negar los checks.
 - Si `flujo` imprime una orden para JC, enséñasela y para: la ejecuta JC.
 - Si el cambio tiene que quedar publicado, abre la tarea con `--cierra deploy`.
 - De JC, nunca de una sesión por su cuenta: publicar, firmas, cambios de registro,
