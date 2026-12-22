@@ -22,24 +22,37 @@ onlyBuiltDependencies:
 overrides:
   "proxy-addr@>=2.0.0 <2.0.8": ^2.0.8
   "@modelcontextprotocol/sdk@>=1.12.0 <1.31.0": ^1.31.0
-  "undici@>=7.0.0 <7.29.1": ^7.29.1
+  "undici@>=7.0.0 <7.30.1": ^7.30.1
+  "undici@>=8.0.0 <8.12.2": ^8.12.2
   "brace-expansion@>=1.0.0 <1.1.21": ^1.1.21
   "brace-expansion@>=5.0.0 <5.0.12": ^5.0.12
   "devalue@>=5.0.0 <5.9.3": ^5.9.3
   "source-map-js@>=1.0.0 <1.2.2": ^1.2.2
   "sharp@>=0.35.0 <0.35.5": ^0.35.5
-  "fast-uri@>=3.0.0 <3.1.8": ^3.1.8
-  "ip-address@>=10.0.0 <10.7.1": ^10.7.1
+  "fast-uri@>=3.0.0 <3.1.9": ^3.1.9
+  "ip-address@>=10.0.0 <10.7.4": ^10.7.4
   "smol-toml@>=1.0.0 <1.9.0": ^1.9.0
   # vite 7 lo trae @astrojs/react 5 (vite ^7.3.2), y ninguna 5.x pide ya
-  # >=7.3.7 (GHSA-587h-7wmj-h5pm, alta). Subir a @astrojs/react 7 es cambio
-  # de mayor; el parche está dentro de la 7.
-  "vite@>=7.0.0 <7.3.7": ^7.3.7
+  # >=7.3.7 (GHSA-587h-7wmj-h5pm, alta) ni >=7.3.8 (GHSA-p4f5-76q4-ffq7,
+  # crítica, 17-dic). Subir a @astrojs/react 7 es cambio de mayor; el parche
+  # está dentro de la 7.
+  "vite@>=7.0.0 <7.3.8": ^7.3.8
   # zod 4.6.1 lo trae @astrojs/sitemap (GHSA-mrhx-c7xc-m3w5, alta, 24-oct).
   "zod@>=4.0.0 <4.6.6": ^4.6.7
   # cross-spawn 7.0.6 lo traen eslint, execa, spawndamnit y el SDK de MCP
   # (GHSA-ghv9-86vm-4v8m, crítica en Windows; dev). Parche en 7.1.0.
   "cross-spawn@>=7.0.0 <7.1.0": ^7.1.0
+  # Dic-2026 (tarea 01M9DDMTVH): todo tooling de dev (shadcn → SDK de MCP,
+  # jsdom, puppeteer, astro). Mismo criterio: acotado al tramo vulnerable y
+  # sin cruzar de mayor.
+  "hono@>=4.0.0 <4.13.16": ^4.13.16
+  "@hono/node-server@>=2.0.0 <2.1.6": ^2.1.6
+  "body-parser@>=2.0.0 <2.4.0": ^2.4.0
+  "postcss-selector-parser@>=6.0.0 <6.1.5": ^6.1.5
+  "qs@>=6.7.0 <6.16.1": ^6.16.1
+  "semver@>=6.0.0 <6.3.2": ^6.3.2
+  "systeminformation@>=5.0.0 <5.33.16": ^5.33.16
+  "ws@>=8.0.0 <8.23.0": ^8.23.0
 
 # Cuarentena de versiones recién publicadas (seguridad, doc 78; modelo
 # saastro-io/saastro-office#507). Un paquete secuestrado se publica y se
