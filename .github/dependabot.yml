@@ -31,7 +31,7 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: monthly
+      interval: weekly
       time: "09:00"
       timezone: Europe/Madrid
     open-pull-requests-limit: 3
@@ -63,37 +63,16 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
-      astro:
-        patterns:
-          - "astro"
-          - "@astrojs/*"
-        update-types: [minor, patch]
-      react:
-        patterns:
-          - "react"
-          - "react-dom"
-          - "@types/react*"
-        update-types: [minor, patch]
-      build-tooling:
-        patterns:
-          - "vite*"
-          - "@vitejs/*"
-          - "esbuild"
-          - "turbo"
-          - "tailwindcss"
-          - "@tailwindcss/*"
-        update-types: [minor, patch]
-      typescript-tooling:
-        patterns:
-          - "typescript"
-          - "@types/*"
-          - "tsx"
+      menores-y-parches:
+        # Todas las menores y de parche, en un solo PR a la semana.
+        applies-to: version-updates
+        patterns: ["*"]
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
+      interval: weekly
     open-pull-requests-limit: 3
     ignore:
       - dependency-name: "*"
@@ -103,3 +82,9 @@ updates:
       - github-actions
     commit-message:
       prefix: "chore(ci)"
+    groups:
+      menores-y-parches:
+        # Todas las menores y de parche, en un solo PR a la semana.
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
