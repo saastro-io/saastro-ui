@@ -30,6 +30,10 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
+    # Siete días de espera antes de proponer una versión recién publicada (puede
+    # ser maliciosa o inestable). No retrasa las actualizaciones de seguridad.
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
       time: "09:00"
@@ -71,6 +75,10 @@ updates:
 
   - package-ecosystem: github-actions
     directory: "/"
+    # Siete días de espera antes de proponer una versión recién publicada (puede
+    # ser maliciosa o inestable). No retrasa las actualizaciones de seguridad.
+    cooldown:
+      default-days: 7
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
